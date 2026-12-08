@@ -1,0 +1,13 @@
+{
+  "nn": "04",
+  "stem": "04-native-or-emutrace",
+  "arms": [
+    "trace_prefer_native",
+    "trace_prefer_emu"
+  ],
+  "labels": {
+    "trace_prefer_native": "本地跟踪",
+    "trace_prefer_emu": "仿真跟踪"
+  },
+  "fixture": "dualtrace"
+}
