@@ -5,6 +5,7 @@ from __future__ import annotations
 from engine.catalog import get_sample, load_expected
 from engine.dynamic_trace import run_dynamic
 from engine.present import lines_of, table, view
+from engine.authority import stamp_current
 
 
 def recover(sample_id: str, dynamic: dict | None = None) -> dict:
@@ -37,4 +38,7 @@ def recover(sample_id: str, dynamic: dict | None = None) -> dict:
         ),
     )
     out.update({"ok": match, "sample_id": sample_id, "got": got, "want": want, "dynamic": dyn, "policy_applied": False, "active_arm": None})
-    return out
+    out["_base_lines"] = list(out["lines"])
+    # 拨号已选时：用双链裁决的胜出链正文覆盖交付，并盖同一权威戳记；
+    # 未选拨号时保持原单链还原结果（peer 稳定 / 基线行为不许改）。
+    return stamp_current(out)

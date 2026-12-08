@@ -19,6 +19,7 @@ def run_suite(sample_ids: List[str] | None = None) -> dict:
     rows = []
     all_ok = True
     details = []
+    winner_rows: list[tuple] = []
 
     for sid in ids:
         static = scan_sample(sid)
@@ -43,6 +44,10 @@ def run_suite(sample_ids: List[str] | None = None) -> dict:
             f"{sid}：静态失败面={'是' if static_ok else '否'}；"
             f"还原={'齐' if rec_ok else '不齐'}；关键点={'齐' if key_ok else '缺'}"
         )
+        # 每个样本的动态迹包都盖了同一拨号的权威章；合取报告据此写明胜出链
+        winner_rows.append(
+            (sid, dyn.get("winner_chain"), dyn.get("winner_label"), dyn.get("winner_arm"))
+        )
 
     report_lines = [
         "抽取合取报告",
@@ -58,7 +63,37 @@ def run_suite(sample_ids: List[str] | None = None) -> dict:
     ready, reason = surface_ready()
     all_ok = all_ok and ready
     report_lines.append("裁决面：" + ("就绪" if ready else "未就绪") + "（" + reason + "）")
-    out.update({"ok": all_ok, "report": "\n".join(report_lines), "sample_ids": ids, "policy_ready": ready, "policy_reason": reason})
+
+    winner_fields: dict = {}
+    if ready and winner_rows and winner_rows[0][1]:
+        # 拨号全局唯一：各样本胜出链必然同臂；逐样本列出，合取报告可核胜出方
+        w_chain, w_label, w_arm = winner_rows[0][1], winner_rows[0][2], winner_rows[0][3]
+        per_sample = "、".join(
+            f"{sid}→{label or chain or '-'}" for sid, chain, label, _ in winner_rows
+        )
+        report_lines.append(
+            f"胜出链：{w_label or w_chain}（{w_arm}）——合取与动态迹页/荷载还原共用同一份裁决；"
+            f"冲突时 winner-only，对照链仅作对照，不覆盖、不并拼。各样本同裁：{per_sample}"
+        )
+        winner_fields = {
+            "policy_applied": True,
+            "active_arm": w_arm,
+            "active_label": w_label,
+            "winner_arm": w_arm,
+            "winner_label": w_label,
+            "winner_chain": w_chain,
+        }
+
+    out.update(
+        {
+            "ok": all_ok,
+            "report": "\n".join(report_lines),
+            "sample_ids": ids,
+            "policy_ready": ready,
+            "policy_reason": reason,
+            **winner_fields,
+        }
+    )
     # 附带首份失败对照方便观测
     if ids:
         out["contrast"] = compare_paths(ids[0])

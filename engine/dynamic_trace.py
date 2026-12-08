@@ -13,6 +13,18 @@ from typing import List
 from engine.catalog import binary_path, get_sample
 from engine.paths import RUNS_DIR
 from engine.present import lines_of, table, view
+from engine.dualtrace import (
+    DEFAULT_ARM,
+    alignment_table,
+    adjudicate,
+    authority_head_lines,
+    chain_digest,
+    delivery_line,
+    empty_trace,
+    parse_trace_file,
+)
+from engine.emu_trace import run_emu
+from engine.authority import current_arm, stamp_current
 
 
 def _try_gdb_summary(binary: Path, trace_file: Path) -> List[str]:
@@ -105,4 +117,47 @@ def run_dynamic(sample_id: str) -> dict:
             "elapsed_ms": elapsed_ms,
         }
     )
-    return out
+
+    # ---- 双链同时采集：native=上面真实进程的本地调试迹；emu=纯 Python 用户态仿真迹 ----
+    native_ct = parse_trace_file(trace_path, chain="native")
+    emu_ct = None
+    emu_source = "unavailable"
+    emu_error = None
+    emu_path = RUNS_DIR / f"{sample_id}-{run_id}.emu.trace"
+    try:
+        emu_bundle = run_emu(sample_id, run_id=run_id, trace_path=emu_path)
+        emu_ct = emu_bundle.get("trace")
+        emu_source = str(emu_bundle.get("source") or "unknown")
+        emu_error = emu_bundle.get("error")
+    except Exception as exc:  # noqa: BLE001 - 仿真侧故障不得拖垮本地链页面
+        emu_error = repr(exc)
+    if emu_ct is None:
+        emu_ct = empty_trace("emu", f"仿真链未产出迹：{emu_error or '未知原因'}")
+
+    arm = current_arm() or DEFAULT_ARM
+    verdict = adjudicate(native_ct, emu_ct, arm, case_id=sample_id)
+
+    out["_base_lines"] = list(out["lines"])
+    out["_base_table"] = out["table"]
+    out["emu_trace_path"] = str(emu_path)
+    out["emu_source"] = emu_source
+    out["_chain_traces"] = {"native": native_ct, "emu": emu_ct}
+    out["chains"] = {"native": chain_digest(native_ct), "emu": chain_digest(emu_ct)}
+    out["dual"] = verdict
+    out["verdict_id"] = verdict["verdict_id"]
+    out["winner_arm"] = verdict["winner_arm"]
+    out["winner_label"] = verdict["winner_label"]
+    out["winner_chain"] = verdict["winner_chain"]
+    out["has_conflict"] = verdict["has_conflict"]
+    out["consistent"] = verdict["consistent"]
+    out["chain_gap"] = verdict["chain_gap"]
+    # 未选拨号时也直接给双链对拍表（默认按本地链口径标胜出）
+    out["table"] = alignment_table(verdict)
+    out["lines"] = [
+        *out["_base_lines"],
+        *authority_head_lines(verdict),
+        delivery_line(verdict),
+        f"仿真链来源：{emu_source}" + (f"；异常：{emu_error}" if emu_error else ""),
+    ]
+    # 拨号已选时交由权威层按当前臂重写（与荷载还原/关键点同一裁决核心）
+    return stamp_current(out)

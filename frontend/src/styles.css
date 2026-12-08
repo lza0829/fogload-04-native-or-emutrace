@@ -274,3 +274,480 @@ th {
     border-bottom-color: var(--lime-deep);
   }
 }
+
+/* ---------------------------------------------------------------------------
+ * 双链裁决（04-native-or-emutrace）：权威芯片 / 胜出横幅 / ★列高亮 / 正文盒
+ * ------------------------------------------------------------------------- */
+:root {
+  --emu: #8ab4ff;
+  --emu-deep: #5d8fe8;
+  --amber: #ffcf7a;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+}
+
+.dial-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  text-decoration: none;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 999px;
+  padding: 0.42rem 0.85rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--muted);
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.dial-chip:hover {
+  color: var(--text);
+  border-color: rgba(196, 255, 120, 0.4);
+}
+
+.chip-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--muted);
+  flex: 0 0 auto;
+}
+
+.dial-chip.arm-native .chip-dot {
+  background: var(--lime);
+  box-shadow: 0 0 8px rgba(196, 255, 120, 0.9);
+}
+
+.dial-chip.arm-emu .chip-dot {
+  background: var(--emu);
+  box-shadow: 0 0 8px rgba(138, 180, 255, 0.9);
+}
+
+.chip-star {
+  font-size: 0.78rem;
+}
+
+.dial-chip.arm-native .chip-star {
+  color: var(--lime);
+}
+
+.dial-chip.arm-emu .chip-star {
+  color: var(--emu);
+}
+
+.badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.board-title {
+  font-family: var(--font-display);
+  margin: 0.55rem 0 0.4rem;
+  font-size: 1.22rem;
+  letter-spacing: -0.02em;
+}
+
+.toolbar-note {
+  color: var(--muted);
+  font-size: 0.8rem;
+  align-self: center;
+}
+
+.lines li.line-delivery {
+  color: var(--text);
+  font-weight: 700;
+}
+
+/* ---- 胜出横幅 ---- */
+.winner-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+  margin: 0.2rem 0 0.9rem;
+  padding: 0.8rem 1rem;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: rgba(196, 255, 120, 0.06);
+}
+
+.wb-star {
+  font-size: 1.55rem;
+  color: var(--lime);
+  line-height: 1;
+  text-shadow: 0 0 14px rgba(196, 255, 120, 0.55);
+}
+
+.wb-main {
+  flex: 1 1 260px;
+  min-width: 220px;
+}
+
+.wb-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.wb-title code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--muted);
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--line);
+  padding: 0.1rem 0.4rem;
+  border-radius: 6px;
+}
+
+.wb-sub {
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  margin-top: 0.25rem;
+}
+
+.wb-tags {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.tag {
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.tag-ok,
+.tag-consistent {
+  background: rgba(125, 255, 176, 0.14);
+  color: var(--ok);
+  border-color: rgba(125, 255, 176, 0.32);
+}
+
+.tag-conflict {
+  background: rgba(255, 122, 110, 0.14);
+  color: var(--danger);
+  border-color: rgba(255, 122, 110, 0.32);
+}
+
+.tag-gap {
+  background: rgba(255, 207, 122, 0.14);
+  color: var(--amber);
+  border-color: rgba(255, 207, 122, 0.32);
+}
+
+.winner-banner.tone-conflict {
+  border-color: rgba(255, 122, 110, 0.42);
+  background: rgba(255, 122, 110, 0.07);
+}
+
+.winner-banner.tone-conflict .wb-star {
+  color: var(--danger);
+  text-shadow: 0 0 14px rgba(255, 122, 110, 0.55);
+}
+
+.winner-banner.tone-gap {
+  border-color: rgba(255, 207, 122, 0.42);
+  background: rgba(255, 207, 122, 0.07);
+}
+
+.winner-banner.tone-gap .wb-star {
+  color: var(--amber);
+  text-shadow: 0 0 14px rgba(255, 207, 122, 0.5);
+}
+
+.winner-banner.arm-emu {
+  border-color: rgba(138, 180, 255, 0.38);
+  background: rgba(138, 180, 255, 0.07);
+}
+
+.winner-banner.arm-emu .wb-star {
+  color: var(--emu);
+  text-shadow: 0 0 14px rgba(138, 180, 255, 0.6);
+}
+
+/* ---- 双链对拍表：胜出列高亮 + 行状态色 ---- */
+.dual-table th.win-col,
+.dual-table td.win-col {
+  font-weight: 700;
+}
+
+.dual-table.win-native th.win-col,
+.dual-table.win-native td.win-col {
+  background: rgba(196, 255, 120, 0.1);
+  box-shadow: inset 3px 0 0 var(--lime);
+}
+
+.dual-table.win-native th.win-col {
+  color: var(--lime);
+}
+
+.dual-table.win-emu th.win-col,
+.dual-table.win-emu td.win-col {
+  background: rgba(138, 180, 255, 0.1);
+  box-shadow: inset 3px 0 0 var(--emu);
+}
+
+.dual-table.win-emu th.win-col {
+  color: var(--emu);
+}
+
+.dual-table tr.row-conflict td {
+  background: rgba(255, 122, 110, 0.05);
+}
+
+.dual-table tr.row-conflict td:last-child {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.dual-table tr.row-slice td:last-child {
+  color: var(--amber);
+}
+
+.dual-table tr.row-gap td:last-child {
+  color: var(--amber);
+}
+
+/* ---- 裁决臂切换按钮组 ---- */
+.arm-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: stretch;
+}
+
+.arm-switch button {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+  min-width: 9.5rem;
+  text-align: left;
+}
+
+.arm-switch button .as-label {
+  font-size: 0.9rem;
+  line-height: 1.2;
+}
+
+.arm-switch button small {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.arm-switch button.active.arm-native {
+  background: var(--lime);
+  border-color: var(--lime);
+  color: var(--ink);
+}
+
+.arm-switch button.active.arm-native small {
+  color: rgba(14, 20, 18, 0.72);
+}
+
+.arm-switch button.active.arm-emu {
+  background: var(--emu);
+  border-color: var(--emu);
+  color: #0b1020;
+}
+
+.arm-switch button.active.arm-emu small {
+  color: rgba(11, 16, 32, 0.72);
+}
+
+.arm-switch button.active.arm-clear {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--ink);
+}
+
+.arm-switch.compact button {
+  min-width: 0;
+  padding: 0.4rem 0.7rem;
+}
+
+.arm-pending {
+  align-self: center;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+/* ---- 双链对拍页布局 ---- */
+.dual-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.dual-hero-head {
+  display: flex;
+  gap: 1.2rem;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.dual-hero-text {
+  flex: 1 1 380px;
+  min-width: 260px;
+}
+
+.dual-hero .arm-switch {
+  flex: 0 0 auto;
+}
+
+.dual-flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  margin-top: 1rem;
+}
+
+.dual-flow span {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--lime);
+  background: rgba(196, 255, 120, 0.08);
+  border: 1px solid var(--line);
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+}
+
+.dual-flow i {
+  color: var(--muted);
+  font-style: normal;
+}
+
+.rounds-ctrl {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.rounds-ctrl button.seg-active {
+  background: var(--lime);
+  color: var(--ink);
+  border-color: var(--lime);
+}
+
+.case-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.9rem;
+}
+
+.case-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1rem;
+  min-width: 10rem;
+  text-align: left;
+}
+
+.case-btn small {
+  color: var(--muted);
+  font-weight: 500;
+  font-size: 0.72rem;
+}
+
+.case-btn.active {
+  background: var(--lime);
+  border-color: var(--lime);
+  color: var(--ink);
+}
+
+.case-btn.active small {
+  color: rgba(14, 20, 18, 0.72);
+}
+
+.case-footer {
+  margin-top: 1rem;
+}
+
+.body-box {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0.85rem 1rem;
+  background: rgba(0, 0, 0, 0.28);
+}
+
+.body-box.win-native {
+  border-left: 4px solid var(--lime);
+}
+
+.body-box.win-emu {
+  border-left: 4px solid var(--emu);
+}
+
+.body-box-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+  line-height: 1.5;
+}
+
+.body-box-text {
+  margin-top: 0.45rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--text);
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.swap-check {
+  margin-top: 0.7rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+  line-height: 1.65;
+  background: rgba(0, 0, 0, 0.2);
+  padding: 0.7rem 0.9rem;
+  border-radius: 10px;
+  border: 1px dashed var(--line);
+}
+
+@media (max-width: 860px) {
+  .topbar-right {
+    width: 100%;
+  }
+
+  .dual-hero-head {
+    flex-direction: column;
+  }
+
+  .dual-hero .arm-switch {
+    width: 100%;
+  }
+
+  .arm-switch button {
+    min-width: 0;
+    flex: 1 1 calc(50% - 0.5rem);
+  }
+}

@@ -5,6 +5,7 @@ from __future__ import annotations
 from engine.catalog import get_sample, load_expected
 from engine.dynamic_trace import run_dynamic
 from engine.present import lines_of, table, view
+from engine.authority import stamp_current
 
 
 def compare_keypoints(sample_id: str, dynamic: dict | None = None) -> dict:
@@ -36,5 +37,17 @@ def compare_keypoints(sample_id: str, dynamic: dict | None = None) -> dict:
         ),
         table_data=table(["关键点", "结果"], rows or [["（无）", "-"]]),
     )
-    out.update({"ok": ok, "sample_id": sample_id, "missing": missing, "got": got})
-    return out
+    out.update(
+        {
+            "ok": ok,
+            "sample_id": sample_id,
+            "missing": missing,
+            "got": got,
+            # 把同轮双链迹带给权威层，保证关键点取数与迹页/还原是同一份裁决
+            "trace_path": dyn.get("trace_path"),
+            "emu_trace_path": dyn.get("emu_trace_path"),
+            "_chain_traces": dyn.get("_chain_traces"),
+        }
+    )
+    out["_base_lines"] = list(out["lines"])
+    return stamp_current(out)

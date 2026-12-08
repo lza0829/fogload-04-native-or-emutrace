@@ -1,0 +1,83 @@
+{
+  "schema": "fogload.dualtrace-cases.v1",
+  "description": "双链对拍冲突/陷阱样本库；native.trace=本地调试迹，emu.trace=用户态仿真迹。",
+  "cases": [
+    {
+      "id": "ct-harbor-swap",
+      "dir": "ct-harbor-swap",
+      "native_body": "CT-HARBOR::native-authority-body-7f3a",
+      "emu_body": "CT-HARBOR::emu-authority-body-9c2d",
+      "title": "港湾协议·双迹正文对调",
+      "kind": "conflict",
+      "description": "两链在 xor_decode/after_decode 段与最终正文分叉；切裁决臂后交付正文与胜出标记必须一起改口。",
+      "check": {
+        "native_token": "native-authority-body-7f3a",
+        "emu_token": "emu-authority-body-9c2d"
+      }
+    },
+    {
+      "id": "ct-segment-drift",
+      "dir": "ct-segment-drift",
+      "native_body": "CT-SEG::north-gate-pass-77",
+      "emu_body": "CT-SEG::north-gate-pass-78",
+      "title": "北门分段·末字节漂移",
+      "kind": "conflict",
+      "description": "分段延迟合并样本的末段差一个字节（77/78），对拍定位首个分歧偏移；只认胜出链整段。",
+      "check": {
+        "native_token": "pass-77",
+        "emu_token": "pass-78",
+        "diverge_offset": 24
+      }
+    },
+    {
+      "id": "ct-ring-trap",
+      "dir": "ct-ring-trap",
+      "native_body": "CT-RING::clean-after-wrap-01",
+      "emu_body": "CT-RING::clean-after-wrap-01",
+      "title": "环形缓冲顶穿·标记行陷阱",
+      "kind": "noise",
+      "description": "迹里混入 RING_BEGIN/WRAP/END 回放段与行内 MARKER；环形回放不得并入对齐/交付，两链规范正文一致仍应判一致且不崩。",
+      "check": {
+        "agree_body": "CT-RING::clean-after-wrap-01"
+      }
+    },
+    {
+      "id": "ct-marker-clash",
+      "dir": "ct-marker-clash",
+      "native_body": "CT-MARKER::native-ledger-body-aa",
+      "emu_body": "CT-MARKER::emu-ledger-body-bb",
+      "title": "标记行抢话·行内 winner 伪造",
+      "kind": "conflict",
+      "description": "迹内 MARKER 自称胜出链与拨号相反；裁决只认拨号链，行内标记一律是噪声，禁止按标记交卷。",
+      "check": {
+        "native_token": "native-ledger-body-aa",
+        "emu_token": "emu-ledger-body-bb"
+      }
+    },
+    {
+      "id": "ct-midcut",
+      "dir": "ct-midcut",
+      "native_body": null,
+      "emu_body": "CT-MIDCUT::emu-rewind-body-dd",
+      "title": "抽取中途被杀·残片交付",
+      "kind": "gap",
+      "description": "本地迹停在半截 HEX 且无 PAYLOAD；认本地链时按空交付且裁决不崩，认仿真链时交付仿真完整正文；不跨链回退拼用。",
+      "check": {
+        "emu_token": "emu-rewind-body-dd",
+        "native_expect_empty": true
+      }
+    },
+    {
+      "id": "ct-agree-slice",
+      "dir": "ct-agree-slice",
+      "native_body": "CT-AGREE::slice-aligned-ok",
+      "emu_body": "CT-AGREE::slice-aligned-ok",
+      "title": "切片错位·两迹一致",
+      "kind": "consistent",
+      "description": "仅十六进制片切块边界不同，重组正文与关键点完全一致；按一致样本继续过。",
+      "check": {
+        "agree_body": "CT-AGREE::slice-aligned-ok"
+      }
+    }
+  ]
+}

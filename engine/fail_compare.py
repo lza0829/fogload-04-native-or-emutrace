@@ -7,6 +7,7 @@ from engine.dynamic_trace import run_dynamic
 from engine.payload_recover import recover
 from engine.present import lines_of, table, view
 from engine.static_scan import scan_sample
+from engine.authority import stamp_current
 
 
 def compare_paths(sample_id: str) -> dict:
@@ -47,6 +48,8 @@ def compare_paths(sample_id: str) -> dict:
             "static_failed": static_fail,
             "dynamic_ok": dyn_ok,
             "recover_ok": rec_ok,
+            "_chain_traces": dyn.get("_chain_traces"),
+            "dual": dyn.get("dual"),
         }
     )
-    return out
+    return stamp_current(out)

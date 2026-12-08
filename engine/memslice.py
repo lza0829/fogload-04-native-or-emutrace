@@ -7,6 +7,8 @@ from pathlib import Path
 from engine.catalog import get_sample
 from engine.dynamic_trace import run_dynamic
 from engine.present import lines_of, table, view
+from engine.dualtrace import alignment_table, authority_head_lines, delivery_line
+from engine.authority import stamp_current
 
 
 def slices_for(sample_id: str, dynamic: dict | None = None) -> dict:
@@ -42,4 +44,19 @@ def slices_for(sample_id: str, dynamic: dict | None = None) -> dict:
     )
     out["sample_id"] = sample_id
     out["slice_count"] = len(rows)
-    return out
+    out["_base_lines"] = list(out["lines"])
+
+    # 双链切片对拍：有裁决就改用阶段对齐表（高亮胜出链列），并走同一权威层
+    verdict = dyn.get("dual") if isinstance(dyn, dict) else None
+    if verdict:
+        out["table"] = alignment_table(verdict)
+        out["dual"] = verdict
+        out["_chain_traces"] = dyn.get("_chain_traces")
+        out["emu_trace_path"] = dyn.get("emu_trace_path")
+        out["lines"] = [
+            *out["_base_lines"],
+            *authority_head_lines(verdict),
+            delivery_line(verdict),
+            "切片口径：阶段片按名配对、重组后比较；切块不同但字节一致记为切片错位，不并拼。",
+        ]
+    return stamp_current(out)

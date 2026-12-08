@@ -23,6 +23,8 @@ from engine.static_scan import scan_sample
 from harness.suite import run_suite
 from engine.dial_store import read_dial, write_dial, topic
 from engine.policy_runtime import surface_ready
+from engine.dualtrace_rounds import run_live_rounds
+from engine.dualtrace_cases import case_view, list_cases_view
 
 app = FastAPI(title="雾载", version="0.1.0")
 app.add_middleware(
@@ -45,10 +47,30 @@ def ui_only(payload: dict) -> dict:
     # 合取报告纯文本
     if payload.get("report"):
         out["report"] = payload["report"]
-    # 仅放行少量布尔供角标，不放嵌套对象
-    for k in ("ok", "static_failed"):
-        if k in payload:
-            out[k] = bool(payload[k])
+    # 仅放行少量布尔/标量供角标与胜出标记，不放嵌套对象/原始结构包
+    for k in (
+        "ok",
+        "static_failed",
+        "active_arm",
+        "active_label",
+        "policy_applied",
+        "winner_arm",
+        "winner_label",
+        "winner_chain",
+        "has_conflict",
+        "consistent",
+        "chain_gap",
+        "stable",
+        "arm",
+        "label",
+        "case_id",
+        "case_title",
+        "round_count",
+        "payload",
+        "keypoints",
+    ):
+        if k in payload and payload[k] is not None:
+            out[k] = payload[k]
     return out
 
 
@@ -138,6 +160,31 @@ def api_contrast(sample_id: str = Query("alpha")):
     return ui_only(compare_paths(sample_id))
 
 
+@app.get("/api/dualtrace")
+def api_dualtrace(sample_id: str = Query("alpha"), rounds: int = Query(3, ge=1, le=12)):
+    """双链同时采集 + 多轮对拍（裁决口径跟随当前拨号）。"""
+    try:
+        get_sample(sample_id)
+    except KeyError as exc:
+        raise HTTPException(404, "样本不存在") from exc
+    return ui_only(run_live_rounds(sample_id, rounds=rounds))
+
+
+@app.get("/api/dualtrace/cases")
+def api_dualtrace_cases(arm: Optional[str] = Query(None)):
+    """冲突/陷阱样本库列表（每个用例一对 native/emu 迹）。"""
+    return ui_only(list_cases_view(arm=arm))
+
+
+@app.get("/api/dualtrace/case/{case_id}")
+def api_dualtrace_case(case_id: str, arm: Optional[str] = Query(None)):
+    """单个冲突样本的双链对拍与胜出裁决；arm 可显式覆盖（不写拨号）。"""
+    try:
+        return ui_only(case_view(case_id, arm=arm))
+    except KeyError as exc:
+        raise HTTPException(404, "冲突样本不存在") from exc
+
+
 
 
 @app.get("/api/dial")
@@ -158,6 +205,8 @@ def api_dial_get():
             ],
             "table": {"headers": ["模块", "标签", "选中"], "rows": rows},
             "ok": ready,
+            "arm": dial.get("arm"),
+            "label": dial.get("label"),
         }
     )
 
@@ -178,6 +227,8 @@ def api_dial_set(body: DialBody):
             "summary": reason,
             "lines": [f"已写入：{dial.get('label') or dial.get('arm') or '已清空'}"],
             "ok": ready,
+            "arm": dial.get("arm"),
+            "label": dial.get("label"),
         }
     )
 
